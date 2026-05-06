@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniCesumar Parking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== CABEÇALHO ===== -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🅿</div>
+      <div>
+        <h1>UniCesumar <span>Parking</span></h1>
+        <small>Sistema de Gerenciamento — Seg. a Sáb. 08h–18h</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span id="status-badge" class="badge open">Aberto</span>
+      <div id="clock"></div>
+    </div>
+  </header>
+
+  <!-- ===== CARDS DE MÉTRICAS ===== -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-label">No pátio agora</div>
+      <div class="stat-value" id="s-total">0</div>
+      <div class="stat-sub">veículos estacionados</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Arrecadado hoje</div>
+      <div class="stat-value" id="s-receita">R$ 0</div>
+      <div class="stat-sub">receita do dia</div>
+    </div>
+    <div class="stat-card cyan">
+      <div class="stat-label">Saídas hoje</div>
+      <div class="stat-value" id="s-saidas">0</div>
+      <div class="stat-sub">veículos processados</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Isentos</div>
+      <div class="stat-value" id="s-isentos">0</div>
+      <div class="stat-sub">até 15 min gratuito</div>
+    </div>
+  </div>
+
+  <!-- ===== GRID PRINCIPAL ===== -->
+  <div class="main-grid">
+
+    <!-- COLUNA ESQUERDA -->
+    <div>
+
+      <!-- Painel de Operações (Entrada / Saída) -->
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="panel-header">
+          <div class="icon icon-blue">🚗</div>
+          Operações
+        </div>
+        <div class="form-body">
+          <div class="tab-group">
+            <button class="tab-btn active" onclick="switchTab('entrada')">Entrada</button>
+            <button class="tab-btn" onclick="switchTab('saida')">Saída</button>
+          </div>
+
+          <!-- Aba Entrada -->
+          <div id="tab-entrada" class="tab-content active">
+            <label>Placa do veículo</label>
+            <input type="text" id="placa-entrada" placeholder="ABC-1234" maxlength="8" style="text-transform:uppercase;">
+            <label>Tipo de veículo</label>
+            <select id="tipo-veiculo">
+              <option value="">Selecione...</option>
+              <option value="motocicleta">🏍 Motocicleta</option>
+              <option value="carro">🚗 Carro</option>
+              <option value="camionete">🚙 Camionete</option>
+            </select>
+            <button class="btn btn-primary" onclick="registrarEntrada()">Registrar Entrada</button>
+          </div>
+
+          <!-- Aba Saída -->
+          <div id="tab-saida" class="tab-content">
+            <label>Placa do veículo</label>
+            <input type="text" id="placa-saida" placeholder="ABC-1234" maxlength="8" style="text-transform:uppercase;">
+            <button class="btn btn-success" onclick="registrarSaida()">Registrar Saída</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distribuição por tipo de veículo -->
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="panel-header">
+          <div class="icon icon-blue">📊</div>
+          Distribuição por tipo
+        </div>
+        <div class="type-bars">
+          <div class="type-row">
+            <span class="type-name">Motocicleta</span>
+            <div class="type-bar-bg">
+              <div class="type-bar-fill" id="bar-moto" style="width:0%;background:#3b82f6;"></div>
+            </div>
+            <span class="type-count" id="n-moto">0</span>
+          </div>
+          <div class="type-row">
+            <span class="type-name">Carro</span>
+            <div class="type-bar-bg">
+              <div class="type-bar-fill" id="bar-carro" style="width:0%;background:#06b6d4;"></div>
+            </div>
+            <span class="type-count" id="n-carro">0</span>
+          </div>
+          <div class="type-row">
+            <span class="type-name">Camionete</span>
+            <div class="type-bar-bg">
+              <div class="type-bar-fill" id="bar-cam" style="width:0%;background:#8b5cf6;"></div>
+            </div>
+            <span class="type-count" id="n-cam">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Administração / Encerrar Dia -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="icon icon-amber">⚙️</div>
+          Administração
+        </div>
+        <div class="actions-panel">
+          <div class="danger-zone">
+            <div class="danger-title">Encerrar dia</div>
+            <div class="danger-desc">Remove todos os veículos do pátio e exibe relatório completo no histórico.</div>
+            <button class="btn btn-danger" onclick="encerrarDia()">Encerrar o Dia</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA -->
+    <div>
+
+      <!-- Veículos no pátio -->
+      <div class="panel" style="margin-bottom:1rem;">
+        <div class="panel-header">
+          <div class="icon icon-blue">🅿</div>
+          Veículos no pátio
+          <span style="margin-left:auto;font-size:0.75rem;color:var(--muted);font-weight:400;">clique para registrar saída</span>
+        </div>
+        <div class="vehicle-list" id="patio-list">
+          <div class="empty-state">
+            <div class="empty-icon">🅿️</div>
+            <div>Nenhum veículo estacionado</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histórico de saídas -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="icon icon-green">📋</div>
+          Histórico de saídas hoje
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div>Nenhuma saída registrada</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Notificação toast -->
+<div id="toast"></div>
+
+<!-- JavaScript externo -->
+<script src="app.js"></script>
+</body>
+</html>
